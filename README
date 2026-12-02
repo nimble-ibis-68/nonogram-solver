@@ -1,0 +1,10 @@
+# Nonogram Solver
+
+A nonogram (paint-by-numbers) solver for make.fun's nonogram-solver-01. Run with `node main.ts`; it reads `/input/<id>/puzzle.txt` and writes `/output/<id>/solution.txt`.
+
+Two methods, chosen by puzzle size:
+
+- **Small and mid-size (up to 55 a side): exact.** Every line is solved with a boolean forward/backward DP; propagation runs it to a fixed point; probing tries every unknown cell both ways and keeps what both trials agree on (plus the contradiction rule); the search branches on the first unknown cell of the line with the fewest unknowns, trying the value the counting DP says is more likely first.
+- **Large (60–70 a side): perturb-and-MAP line moves.** Propagation settles almost nothing on these, so each move resamples one violated line: Gumbel(T) noise is added to every cell's unary cost and the min-cost valid completion under the perturbed costs is taken. Temperature anneals from high to low; the best grid seen is kept.
+
+Practice-set grade-local: 6/10 solved (600,000), both executions ~10.5 s of the 60 s budget, byte-identical outputs. The four 60–70 puzzles resist every method tried (exact search, simulated annealing, line-resampling, perturb-and-MAP, iterated local search, restarts); even the kit's own reference search fails them.
